@@ -142,6 +142,9 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Play a YouTube link</h3>
     <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
+     <div class="row">
+  <button id="voiceBtn">🎙️ JARVIS Voice Control</button>
+</div>
   </div>
   <button id="menuBtn" data-act="menu">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
@@ -697,6 +700,73 @@ function run(b){
   if (inRing) hideRing();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); });
+   /* ---------- JARVIS Voice Control ---------- */
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let listening = false;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN';
+  recognition.continuous = true;
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    const command = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+
+    if (command.includes('open menu')) {
+      toggleMenu(true);
+      toast('Opening menu');
+    } else if (command.includes('close menu')) {
+      toggleMenu(false);
+      toast('Closing menu');
+    } else if (command.includes('show weather')) {
+      wx.element.hidden = false;
+      toast('Showing weather');
+    } else if (command.includes('hide weather')) {
+      wx.element.hidden = true;
+      toast('Hiding weather');
+    } else if (command.includes('space')) {
+      setWorld('space');
+      toast('Space mode');
+    } else if (command.includes('my room')) {
+      setWorld('room');
+      toast('My room');
+    } else {
+      toast('Command not recognised');
+    }
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    $('#voiceBtn').textContent = '🎙️ JARVIS Voice Control';
+  };
+
+  recognition.onerror = () => {
+    listening = false;
+    $('#voiceBtn').textContent = '🎙️ JARVIS Voice Control';
+    toast('Voice recognition error');
+  };
+
+  $('#voiceBtn').addEventListener('click', () => {
+    if (!listening) {
+      try {
+        recognition.start();
+        listening = true;
+        $('#voiceBtn').textContent = '🔴 Listening...';
+        toast('JARVIS is listening');
+      } catch {
+        toast('Please try again');
+      }
+    } else {
+      recognition.stop();
+    }
+  });
+} else {
+  $('#voiceBtn').addEventListener('click', () => {
+    toast('Voice recognition is not supported in this browser');
+  });
+}
 
 /* ---------- grabbing screens and objects ---------- */
 function inQuad(x, y, qd){
