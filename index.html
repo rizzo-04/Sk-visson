@@ -772,6 +772,8 @@ async function loadHands(st){
 let handsPaused = false;
 function track(now){
   if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
+  if (now - lastDetect < 80) return;
+  lastDetect = now;
   lastT = cam.currentTime;
   try { res = hl.detectForVideo(cam, now); frames++; } catch {}
 }
