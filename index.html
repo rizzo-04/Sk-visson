@@ -172,7 +172,7 @@ const $ = s => document.querySelector(s);
 const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
-const DPR = Math.min(devicePixelRatio || 1, 2);
+const DPR = 1;   
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- renderers: CSS3D for screens, WebGL for 3D objects ---------- */
@@ -765,7 +765,7 @@ async function loadHands(st){
   const {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs');
   const files = await FilesetResolver.forVisionTasks(base + '/wasm');
   const opts = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d},
-    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
+    runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
   try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); }
   catch { st('GPU busy, using CPU…'); hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
@@ -1053,7 +1053,7 @@ $('#go').addEventListener('click', async () => {
   } catch { motionOK = false; }
   try {
     st('Opening camera…');
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 640}, height: {ideal: 480}}});
     cam.srcObject = s; await cam.play();
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
